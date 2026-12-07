@@ -1,2 +1,5 @@
 .venv/
 __pycache__/
+
+# TravelGrowth generated datasets
+data/travelgrowth/*.csv
