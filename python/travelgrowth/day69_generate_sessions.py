@@ -101,3 +101,81 @@ users_df["signup_date"] = pd.to_datetime(
 signup_lookup = users_df.set_index("user_id")["signup_date"].to_dict()
 
 print(signup_lookup[1])
+
+
+example_signup = signup_lookup[1]
+
+example_session = example_signup + pd.Timedelta(days=5)
+
+print(example_signup)
+print(example_session)
+
+
+simulation_start = pd.Timestamp("2025-01-01")
+simulation_end = pd.Timestamp("2025-12-31")
+
+available_days = (simulation_end - example_signup).days
+
+print(available_days)
+
+
+random_days = random.randint(0, available_days)
+
+random_session = example_signup + pd.Timedelta(days=random_days)
+
+print(random_days)
+print(random_session)
+
+
+session_timestamps = []
+
+for user_id in session_user_ids:
+
+    if user_id is None:
+        earliest_date = simulation_start
+    else:
+        earliest_date = signup_lookup[user_id]
+
+    available_days = (simulation_end - earliest_date).days
+
+    random_days = random.randint(0, available_days)
+
+    session_time = earliest_date + pd.Timedelta(
+    days=random_days,
+    hours=random.randint(0, 23),
+    minutes=random.randint(0, 59),
+    seconds=random.randint(0, 59)
+    )
+
+    session_timestamps.append(session_time)
+
+print(session_timestamps[:5])
+print(len(session_timestamps))
+
+
+sessions_df = pd.DataFrame({
+    "session_id": session_ids,
+    "user_id": session_user_ids,
+    "session_start": session_timestamps,
+    "device_type": session_devices,
+    "traffic_source": session_traffic_sources,
+    })
+
+sessions_df["user_id"] = sessions_df["user_id"].astype("Int64")
+print(sessions_df.head())
+print(len(sessions_df))
+
+sessions_df["session_start"] = pd.to_datetime(
+    sessions_df["session_start"],
+    utc=True
+)
+
+print(sessions_df.head(10))
+print(sessions_df.dtypes)
+
+
+other_cols = [c for c in sessions_df.columns if c != "user_id"]
+
+print("Unique session IDs:", sessions_df["session_id"].nunique())
+print("Missing user IDs:", sessions_df["user_id"].isna().sum())
+print("Missing values in all other columns:\n", sessions_df[other_cols].isna().sum())
