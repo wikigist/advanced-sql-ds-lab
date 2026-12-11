@@ -179,3 +179,33 @@ other_cols = [c for c in sessions_df.columns if c != "user_id"]
 print("Unique session IDs:", sessions_df["session_id"].nunique())
 print("Missing user IDs:", sessions_df["user_id"].isna().sum())
 print("Missing values in all other columns:\n", sessions_df[other_cols].isna().sum())
+
+
+validation_df = sessions_df.merge(
+    users_df[["user_id", "signup_date"]],
+    on = "user_id",
+    how = "left",
+    validate = "many_to_one",
+)
+
+print(validation_df.head(10))
+print("Total row count:", len(validation_df))
+
+invalid_user_ids = (
+    validation_df["user_id"].notna() &
+    validation_df["signup_date"].isna()
+)
+
+print("Invalid user references:", invalid_user_ids.sum())
+
+validation_df["signup_date"] = pd.to_datetime(
+    validation_df["signup_date"],
+    utc=True
+)
+
+invalid_chronology = (
+    validation_df["user_id"].notna()
+    & (validation_df["session_start"] < validation_df["signup_date"])
+)
+
+print("Sessions before signup:", invalid_chronology.sum())
