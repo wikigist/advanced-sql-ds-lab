@@ -67,7 +67,7 @@ retries.
 | Dataset | Target Records | Current Status |
 |---|---:|---|
 | Users | 100,000 | Generated, validated and loaded |
-| Sessions | 500,000 | Generated; final validation pending |
+| Sessions | 500,000 | Generated, validated and loaded |
 | Events | 3,000,000 | Planned |
 | Bookings | 50,000 | Planned |
 | Payments | Behaviour-dependent | Planned |
