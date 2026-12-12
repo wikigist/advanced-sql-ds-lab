@@ -209,3 +209,19 @@ invalid_chronology = (
 )
 
 print("Sessions before signup:", invalid_chronology.sum())
+
+valid_start = pd.Timestamp("2025-01-01", tz="UTC")
+exclusive_end = pd.Timestamp("2026-01-01", tz="UTC")
+
+outside_period = (
+    (sessions_df["session_start"] < valid_start)
+    |
+    (sessions_df["session_start"] >= exclusive_end)
+)
+
+print("Sessions outside simulation:", outside_period.sum())
+
+sessions_df.to_csv(
+    "data/travelgrowth/sessions.csv",
+    index=False
+)
