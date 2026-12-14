@@ -42,3 +42,80 @@ print("Customers who searched:", search_count)
 print("Customers who did not search:", 1000 - search_count)
 
 print("Actual search rate:", search_count / 1000 * 100)
+
+
+first_session = sessions_df.iloc[0]
+
+print(first_session)
+
+
+first_event = {
+    "event_id": 1,
+    "session_id": first_session["session_id"],
+    "event_name": "homepage_view",
+    "event_time": first_session["session_start"]
+}
+
+print(first_event)
+
+
+events = []
+
+events.append(first_event)
+
+print(events)
+print("Total events:", len(events))
+
+second_event = {
+    "event_id": 2,
+    "session_id": first_session["session_id"],
+    "event_name": "search",
+    "event_time": first_event["event_time"] + pd.Timedelta(seconds=30)
+}
+
+events.append(second_event)
+
+print(events)
+print("Total events:", len(events))
+
+
+events_df = pd.DataFrame(events)
+
+print(events_df)
+print(events_df.shape)
+print(events_df.dtypes)
+
+
+random.seed(74)
+
+pilot_events = []
+
+for i in range(5):
+    session = sessions_df.iloc[i]
+
+    pilot_events.append({
+        "event_id": len(pilot_events) + 1,
+        "session_id": session["session_id"],
+        "event_name": "homepage_view",
+        "event_time": session["session_start"]
+    })
+
+    if random.random() < search_probability:
+        pilot_events.append({
+            "event_id": len(pilot_events) + 1,
+            "session_id": session["session_id"],
+            "event_name": "search",
+            "event_time": session["session_start"] + pd.Timedelta(seconds=30)
+        })
+
+pilot_events_df = pd.DataFrame(pilot_events)
+
+print(pilot_events_df)
+print("Total pilot events:", len(pilot_events_df))
+
+
+print("Event distribution:")
+print(pilot_events_df["event_name"].value_counts())
+
+print("Events per session:")
+print(pilot_events_df.groupby("session_id").size())
