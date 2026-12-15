@@ -85,6 +85,13 @@ print(events_df)
 print(events_df.shape)
 print(events_df.dtypes)
 
+def create_event(event_id, session_id, event_name, event_time):
+    return {
+        "event_id": event_id,
+        "session_id": session_id,
+        "event_name": event_name,
+        "event_time": event_time
+    }
 
 random.seed(74)
 
@@ -93,20 +100,20 @@ pilot_events = []
 for i in range(5):
     session = sessions_df.iloc[i]
 
-    pilot_events.append({
-        "event_id": len(pilot_events) + 1,
-        "session_id": session["session_id"],
-        "event_name": "homepage_view",
-        "event_time": session["session_start"]
-    })
+    pilot_events.append(create_event(
+        len(pilot_events) + 1,
+        session["session_id"],
+        "homepage_view",
+        session["session_start"]
+    ))
 
     if random.random() < search_probability:
-        pilot_events.append({
-            "event_id": len(pilot_events) + 1,
-            "session_id": session["session_id"],
-            "event_name": "search",
-            "event_time": session["session_start"] + pd.Timedelta(seconds=30)
-        })
+        pilot_events.append(create_event(
+            len(pilot_events) + 1,
+            session["session_id"],
+            "search",
+            session["session_start"] + pd.Timedelta(seconds=30)
+        ))
 
 pilot_events_df = pd.DataFrame(pilot_events)
 
@@ -119,3 +126,22 @@ print(pilot_events_df["event_name"].value_counts())
 
 print("Events per session:")
 print(pilot_events_df.groupby("session_id").size())
+
+
+test_event = create_event(
+    1,
+    first_session["session_id"],
+    "homepage_view",
+    first_session["session_start"]
+)
+
+print(test_event)
+
+
+assert test_event == first_event, "Event dictionaries do not match"
+
+assert len(pilot_events_df) == 9, "Unexpected pilot event count"
+
+assert pilot_events_df["event_id"].is_unique, "Duplicate event IDs"
+
+print("All pilot validation checks passed.")
