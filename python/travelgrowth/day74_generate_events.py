@@ -1,5 +1,6 @@
 import pandas as pd
 import random
+from python.travelgrowth.event_utils import create_event
 
 random.seed(74)
 
@@ -84,14 +85,6 @@ events_df = pd.DataFrame(events)
 print(events_df)
 print(events_df.shape)
 print(events_df.dtypes)
-
-def create_event(event_id, session_id, event_name, event_time):
-    return {
-        "event_id": event_id,
-        "session_id": session_id,
-        "event_name": event_name,
-        "event_time": event_time
-    }
 
 random.seed(74)
 

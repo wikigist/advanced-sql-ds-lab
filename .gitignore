@@ -3,3 +3,6 @@ __pycache__/
 
 # TravelGrowth generated datasets
 data/travelgrowth/*.csv
+
+*.pyc
+.pytest_cache/
