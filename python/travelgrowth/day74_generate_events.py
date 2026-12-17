@@ -10,6 +10,7 @@ print(sessions_df.head())
 print(len(sessions_df))
 
 search_probability = 0.80
+product_view_probability = 0.60
 
 random_number = random.random()
 
@@ -108,6 +109,14 @@ for i in range(5):
             session["session_start"] + pd.Timedelta(seconds=30)
         ))
 
+        if random.random() < product_view_probability:
+            pilot_events.append(create_event(
+                len(pilot_events) + 1,
+                session["session_id"],
+                "product_view",
+                session["session_start"] + pd.Timedelta(seconds=75)
+            ))
+
 pilot_events_df = pd.DataFrame(pilot_events)
 
 print(pilot_events_df)
@@ -133,8 +142,30 @@ print(test_event)
 
 assert test_event == first_event, "Event dictionaries do not match"
 
-assert len(pilot_events_df) == 9, "Unexpected pilot event count"
+assert 5 <= len(pilot_events_df) <= 15, "Unexpected pilot event count"
 
 assert pilot_events_df["event_id"].is_unique, "Duplicate event IDs"
+
+
+search_sessions = set(
+    pilot_events_df.loc[
+        pilot_events_df["event_name"] == "search",
+        "session_id"
+    ]
+)
+
+product_view_sessions = set(
+    pilot_events_df.loc[
+        pilot_events_df["event_name"] == "product_view",
+        "session_id"
+    ]
+)
+
+print("Search sessions:", search_sessions)
+print("Product view sessions:", product_view_sessions)
+
+assert product_view_sessions.issubset(search_sessions), (
+    "Product view detected without a search"
+)
 
 print("All pilot validation checks passed.")
