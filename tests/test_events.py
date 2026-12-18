@@ -1,6 +1,9 @@
 import pandas as pd
 
-from python.travelgrowth.event_utils import create_event
+from python.travelgrowth.event_utils import (
+    create_event,
+    detect_invalid_product_chronology
+)
 
 
 def test_create_event():
@@ -49,3 +52,30 @@ def test_create_search_event():
 
     # Assert
     assert actual == expected
+
+def test_detect_invalid_product_chronology():
+
+    # Arrange
+    journey_df = pd.DataFrame({
+        "search": pd.to_datetime([
+            "2025-06-01 10:00:30",
+            "2025-06-01 10:01:15",
+            "2025-06-01 10:00:30",
+            "2025-06-01 10:00:30"
+        ], utc=True),
+
+        "product_view": pd.to_datetime([
+            "2025-06-01 10:01:15",
+            "2025-06-01 10:00:30",
+            "2025-06-01 10:00:30",
+            None
+        ], utc=True)
+    }, index=[101, 102, 103, 104])
+
+    expected = [False, True, True, False]
+
+    # Act
+    actual = detect_invalid_product_chronology(journey_df)
+
+    # Assert
+    assert actual.tolist() == expected
