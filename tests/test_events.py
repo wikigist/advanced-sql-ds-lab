@@ -2,7 +2,8 @@ import pandas as pd
 
 from python.travelgrowth.event_utils import (
     create_event,
-    detect_invalid_product_chronology
+    detect_invalid_product_chronology,
+    choose_discovery_path
 )
 
 
@@ -79,3 +80,27 @@ def test_detect_invalid_product_chronology():
 
     # Assert
     assert actual.tolist() == expected
+
+def test_choose_discovery_path():
+
+    # Arrange
+    random_numbers = [0.00, 0.50, 0.79, 0.80, 0.94, 0.95, 0.99]
+
+    expected = [
+        "search",
+        "search",
+        "search",
+        "browse",
+        "browse",
+        "abandon",
+        "abandon"
+    ]
+
+    # Act
+    actual = []
+
+    for number in random_numbers:
+        actual.append(choose_discovery_path(number))
+
+    # Assert
+    assert actual == expected

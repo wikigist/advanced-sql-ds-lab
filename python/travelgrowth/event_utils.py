@@ -12,3 +12,13 @@ def detect_invalid_product_chronology(journey_df):
         & journey_df["search"].notna()
         & (journey_df["product_view"] <= journey_df["search"])
     )
+
+def choose_discovery_path(random_number):
+    if random_number < 0.80:
+        return "search"
+
+    elif random_number < 0.95:
+        return "browse"
+
+    else:
+        return "abandon"
