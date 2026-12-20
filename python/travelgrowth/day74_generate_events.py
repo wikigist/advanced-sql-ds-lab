@@ -2,7 +2,8 @@ import pandas as pd
 import random
 from python.travelgrowth.event_utils import (
     create_event,
-    detect_invalid_product_chronology
+    detect_invalid_product_chronology,
+     detect_invalid_product_dependencies
 )
 
 random.seed(74)
@@ -167,10 +168,12 @@ product_view_sessions = set(
 print("Search sessions:", search_sessions)
 print("Product view sessions:", product_view_sessions)
 
-invalid_sessions = product_view_sessions - search_sessions
+invalid_product_view_sessions = detect_invalid_product_dependencies(
+    pilot_events_df
+)
 
-print("Invalid product view sessions:", invalid_sessions)
-print("Total invalid sessions:", len(invalid_sessions))
+print("Invalid product view sessions:", invalid_product_view_sessions)
+print("Total invalid sessions:", len(invalid_product_view_sessions))
 
 
 journey_df = pilot_events_df.pivot(
@@ -199,8 +202,8 @@ assert not invalid_product_chronology.any(), (
     "Product view occurred before or at the same time as search"
 )
 
-assert product_view_sessions.issubset(search_sessions), (
-    "Product view detected without a search"
+assert not invalid_product_view_sessions, (
+    "Product view detected without a search or browse event"
 )
 
 print("All pilot validation checks passed.")

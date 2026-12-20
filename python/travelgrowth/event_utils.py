@@ -22,3 +22,31 @@ def choose_discovery_path(random_number):
 
     else:
         return "abandon"
+
+
+def detect_invalid_product_dependencies(events_df):
+
+    search_sessions = set(
+        events_df.loc[
+            events_df["event_name"] == "search",
+            "session_id"
+        ]
+    )
+
+    browse_sessions = set(
+        events_df.loc[
+            events_df["event_name"] == "browse",
+            "session_id"
+        ]
+    )
+
+    product_view_sessions = set(
+        events_df.loc[
+            events_df["event_name"] == "product_view",
+            "session_id"
+        ]
+    )
+
+    discovery_sessions = search_sessions | browse_sessions
+
+    return product_view_sessions - discovery_sessions

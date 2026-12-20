@@ -3,7 +3,8 @@ import pandas as pd
 from python.travelgrowth.event_utils import (
     create_event,
     detect_invalid_product_chronology,
-    choose_discovery_path
+    choose_discovery_path,
+    detect_invalid_product_dependencies
 )
 
 
@@ -101,6 +102,34 @@ def test_choose_discovery_path():
 
     for number in random_numbers:
         actual.append(choose_discovery_path(number))
+
+    # Assert
+    assert actual == expected
+
+def test_detect_invalid_product_dependencies():
+
+    # Arrange
+    events_df = pd.DataFrame({
+        "session_id": [
+            101, 101,
+            102, 102,
+            103,
+            104,
+            105
+        ],
+        "event_name": [
+            "search", "product_view",
+            "browse", "product_view",
+            "product_view",
+            "search",
+            "homepage_view"
+        ]
+    })
+
+    expected = {103}
+
+    # Act
+    actual = detect_invalid_product_dependencies(events_df)
 
     # Assert
     assert actual == expected
