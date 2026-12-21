@@ -1,3 +1,5 @@
+import pandas as pd
+
 def create_event(event_id, session_id, event_name, event_time):
     return {
         "event_id": event_id,
@@ -7,10 +9,24 @@ def create_event(event_id, session_id, event_name, event_time):
     }
 
 def detect_invalid_product_chronology(journey_df):
+
+    timestamps = journey_df.reindex(
+        columns=["search", "browse", "product_view"]
+    )
+
+    timestamps = timestamps.apply(
+        pd.to_datetime,
+        utc=True
+    ).astype("datetime64[ns, UTC]")
+
+    earliest_discovery = timestamps[
+        ["search", "browse"]
+    ].min(axis=1)
+
     return (
-        journey_df["product_view"].notna()
-        & journey_df["search"].notna()
-        & (journey_df["product_view"] <= journey_df["search"])
+        timestamps["product_view"].notna()
+        & earliest_discovery.notna()
+        & (timestamps["product_view"] <= earliest_discovery)
     )
 
 def choose_discovery_path(random_number):

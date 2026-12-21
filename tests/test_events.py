@@ -133,3 +133,78 @@ def test_detect_invalid_product_dependencies():
 
     # Assert
     assert actual == expected
+
+
+def test_alternative_product_chronology():
+
+    # Arrange
+    journey_df = pd.DataFrame({
+        "search": pd.to_datetime([
+            "2025-06-01 10:01:00",
+            None,
+            None,
+            "2025-06-01 10:05:00",
+            None,
+            None,
+            "2025-06-01 10:01:00"
+        ], utc=True),
+
+        "browse": pd.to_datetime([
+            None,
+            "2025-06-01 10:01:00",
+            "2025-06-01 10:03:00",
+            "2025-06-01 10:01:00",
+            None,
+            "2025-06-01 10:02:00",
+            None
+        ], utc=True),
+
+        "product_view": pd.to_datetime([
+            "2025-06-01 10:03:00",
+            "2025-06-01 10:03:00",
+            "2025-06-01 10:01:00",
+            "2025-06-01 10:03:00",
+            "2025-06-01 10:03:00",
+            "2025-06-01 10:02:00",
+            None
+        ], utc=True)
+
+    }, index=[301, 302, 303, 304, 305, 306, 307])
+
+    expected = [
+        False, False, True, False,
+        False, True, False
+    ]
+
+    # Act
+    actual = detect_invalid_product_chronology(journey_df)
+
+    # Assert
+    assert actual.tolist() == expected
+
+
+def test_chronology_without_search_column(): 
+    journey_df = pd.DataFrame({
+    
+    "browse": pd.to_datetime([
+        "2025-06-01 10:01:00",
+        "2025-06-01 10:04:00",
+        "2025-06-01 10:05:00",
+        "2025-06-01 10:01:00"
+        ], utc=True),
+
+        "product_view": pd.to_datetime([
+        "2025-06-01 10:03:00",
+        "2025-06-01 10:02:00",
+        "2025-06-01 10:05:00",
+        None
+        ], utc=True)
+    }, index=[501, 502, 503, 504])
+    
+    expected = [
+        False, True, True, False
+        ]
+
+    actual = detect_invalid_product_chronology(journey_df)
+
+    assert actual.tolist() == expected
