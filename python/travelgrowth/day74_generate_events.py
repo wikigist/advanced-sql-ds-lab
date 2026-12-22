@@ -3,8 +3,9 @@ import random
 from python.travelgrowth.event_utils import (
     create_event,
     detect_invalid_product_chronology,
-     detect_invalid_product_dependencies
-)
+    detect_invalid_product_dependencies,
+    choose_discovery_path
+    )
 
 random.seed(74)
 
@@ -15,6 +16,7 @@ print(len(sessions_df))
 
 search_probability = 0.80
 product_view_probability = 0.60
+browse_product_view_probability = 0.30
 
 random_number = random.random()
 
@@ -93,9 +95,14 @@ print(events_df.dtypes)
 
 random.seed(74)
 
+pilot_size = 100
+
 pilot_events = []
 
-for i in range(5):
+limit = min(pilot_size, len(sessions_df))
+
+for i in range(limit):
+
     session = sessions_df.iloc[i]
 
     pilot_events.append(create_event(
@@ -105,7 +112,12 @@ for i in range(5):
         session["session_start"]
     ))
 
-    if random.random() < search_probability:
+    discovery_path = choose_discovery_path(
+        random.random()
+    )
+
+    if discovery_path == "search":
+
         pilot_events.append(create_event(
             len(pilot_events) + 1,
             session["session_id"],
@@ -114,6 +126,25 @@ for i in range(5):
         ))
 
         if random.random() < product_view_probability:
+
+            pilot_events.append(create_event(
+                len(pilot_events) + 1,
+                session["session_id"],
+                "product_view",
+                session["session_start"] + pd.Timedelta(seconds=75)
+            ))
+
+    elif discovery_path == "browse":
+
+        pilot_events.append(create_event(
+            len(pilot_events) + 1,
+            session["session_id"],
+            "browse",
+            session["session_start"] + pd.Timedelta(seconds=30)
+        ))
+
+        if random.random() < browse_product_view_probability:
+
             pilot_events.append(create_event(
                 len(pilot_events) + 1,
                 session["session_id"],
@@ -146,7 +177,9 @@ print(test_event)
 
 assert test_event == first_event, "Event dictionaries do not match"
 
-assert 5 <= len(pilot_events_df) <= 15, "Unexpected pilot event count"
+assert limit <= len(pilot_events_df) <= limit * 3, (
+    "Unexpected pilot event count"
+)
 
 assert pilot_events_df["event_id"].is_unique, "Duplicate event IDs"
 
@@ -199,7 +232,7 @@ print(
 )
 
 assert not invalid_product_chronology.any(), (
-    "Product view occurred before or at the same time as search"
+    "Product view occurred before or at the earliest discovery event"
 )
 
 assert not invalid_product_view_sessions, (
