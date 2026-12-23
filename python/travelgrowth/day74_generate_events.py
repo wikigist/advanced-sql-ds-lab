@@ -191,12 +191,37 @@ search_sessions = set(
     ]
 )
 
+browse_sessions = set(
+    pilot_events_df.loc[
+        pilot_events_df["event_name"] == "browse",
+        "session_id"
+    ]
+)
+
 product_view_sessions = set(
     pilot_events_df.loc[
         pilot_events_df["event_name"] == "product_view",
         "session_id"
     ]
 )
+
+
+search_product_sessions = (
+    search_sessions & product_view_sessions
+)
+
+browse_product_sessions = (
+    browse_sessions & product_view_sessions
+)
+
+print("Total search sessions:", len(search_sessions))
+
+print("Total browse sessions:", len(browse_sessions))
+
+print("Search-led product views:", len(search_product_sessions))
+
+print("Browse-led product views:", len(browse_product_sessions))
+
 
 print("Search sessions:", search_sessions)
 print("Product view sessions:", product_view_sessions)
