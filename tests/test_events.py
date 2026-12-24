@@ -1,10 +1,12 @@
 import pandas as pd
+import pytest
 
 from python.travelgrowth.event_utils import (
     create_event,
     detect_invalid_product_chronology,
     choose_discovery_path,
-    detect_invalid_product_dependencies
+    detect_invalid_product_dependencies,
+    calculate_conversion_rate
 )
 
 
@@ -208,3 +210,23 @@ def test_chronology_without_search_column():
     actual = detect_invalid_product_chronology(journey_df)
 
     assert actual.tolist() == expected
+
+
+def test_calculate_conversion_rate():
+    test_cases = [
+        (480, 800),
+        (45, 150),
+        (0, 100),
+        (0, 0)
+        ]
+    
+    expected = [60.0, 30.0, 0.0, None]
+    
+    # actual = [calculate_conversion_rate(num, den) for num, den in test_cases]
+
+    actual = []
+
+    for numerator, denominator in test_cases:
+        actual.append(calculate_conversion_rate(numerator, denominator))
+
+    assert actual == expected

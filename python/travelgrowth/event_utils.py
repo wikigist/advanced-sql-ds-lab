@@ -66,3 +66,12 @@ def detect_invalid_product_dependencies(events_df):
     discovery_sessions = search_sessions | browse_sessions
 
     return product_view_sessions - discovery_sessions
+
+
+def calculate_conversion_rate(numerator, denominator):
+
+    if denominator == 0:
+        return None
+
+    else: 
+        return (numerator / denominator) * 100
