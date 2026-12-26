@@ -4,7 +4,8 @@ from python.travelgrowth.event_utils import (
     create_event,
     detect_invalid_product_chronology,
     detect_invalid_product_dependencies,
-    choose_discovery_path
+    choose_discovery_path,
+    calculate_conversion_rate
     )
 
 random.seed(74)
@@ -213,6 +214,31 @@ search_product_sessions = (
 browse_product_sessions = (
     browse_sessions & product_view_sessions
 )
+
+all_sessions = set(pilot_events_df["session_id"])
+
+discovery_sessions = (
+    search_sessions | browse_sessions
+)
+
+abandoned_sessions = all_sessions - discovery_sessions
+
+search_conversion_rate = calculate_conversion_rate(
+    len(search_product_sessions),
+    len(search_sessions) 
+)
+
+browse_conversion_rate = calculate_conversion_rate(
+    len(browse_product_sessions),
+    len(browse_sessions)
+)
+
+print("Total sessions:", len(all_sessions))
+print("Discovery sessions:", len(discovery_sessions))
+print("Abandoned sessions:", len(abandoned_sessions))
+
+print("Search conversion rate:", search_conversion_rate)
+print("Browse conversion rate:", browse_conversion_rate)
 
 print("Total search sessions:", len(search_sessions))
 
