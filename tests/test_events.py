@@ -6,7 +6,8 @@ from python.travelgrowth.event_utils import (
     detect_invalid_product_chronology,
     choose_discovery_path,
     detect_invalid_product_dependencies,
-    calculate_conversion_rate
+    calculate_conversion_rate,
+    format_percentage
 )
 
 
@@ -230,3 +231,33 @@ def test_calculate_conversion_rate():
         actual.append(calculate_conversion_rate(numerator, denominator))
 
     assert actual == expected
+
+
+def test_format_percentage():
+
+    # Arrange
+    test_cases = [
+        56.756756,
+        33.333333,
+        49.0,
+        0.0,
+        None,
+        100.0
+    ]
+
+    expected = [
+        "56.76%",
+        "33.33%",
+        "49.00%",
+        "0.00%",
+        "N/A",
+        "100.00%"
+    ]
+
+    actual = [
+        format_percentage(rate)
+        for rate in test_cases
+    ]
+
+    assert actual == expected
+

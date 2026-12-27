@@ -233,6 +233,31 @@ browse_conversion_rate = calculate_conversion_rate(
     len(browse_sessions)
 )
 
+discovery_product_sessions = (
+    discovery_sessions & product_view_sessions
+)
+
+overall_conversion_rate = calculate_conversion_rate(
+    len(product_view_sessions),
+    len(all_sessions)
+)
+
+discovery_conversion_rate = calculate_conversion_rate(
+    len(discovery_product_sessions),
+    len(discovery_sessions)
+)
+
+homepage_abandonment_rate = calculate_conversion_rate(
+    len(abandoned_sessions),
+    len(all_sessions)
+)
+
+print("Overall conversion rate:", overall_conversion_rate)
+
+print("Discovery conversion rate:", discovery_conversion_rate)
+
+print("Homepage abandonment rate:", homepage_abandonment_rate)
+
 print("Total sessions:", len(all_sessions))
 print("Discovery sessions:", len(discovery_sessions))
 print("Abandoned sessions:", len(abandoned_sessions))

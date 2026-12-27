@@ -75,3 +75,10 @@ def calculate_conversion_rate(numerator, denominator):
 
     else: 
         return (numerator / denominator) * 100
+
+
+def format_percentage(rate):
+    if rate is None:
+        return "N/A"
+
+    return f"{rate:.2f}%"
