@@ -5,7 +5,8 @@ from python.travelgrowth.event_utils import (
     detect_invalid_product_chronology,
     detect_invalid_product_dependencies,
     choose_discovery_path,
-    calculate_conversion_rate
+    calculate_conversion_rate,
+    format_percentage
     )
 
 random.seed(74)
@@ -252,18 +253,18 @@ homepage_abandonment_rate = calculate_conversion_rate(
     len(all_sessions)
 )
 
-print("Overall conversion rate:", overall_conversion_rate)
+print("Overall conversion rate:", format_percentage(overall_conversion_rate))
 
-print("Discovery conversion rate:", discovery_conversion_rate)
+print("Discovery conversion rate:", format_percentage(discovery_conversion_rate))
 
-print("Homepage abandonment rate:", homepage_abandonment_rate)
+print("Homepage abandonment rate:", format_percentage(homepage_abandonment_rate))
 
 print("Total sessions:", len(all_sessions))
 print("Discovery sessions:", len(discovery_sessions))
 print("Abandoned sessions:", len(abandoned_sessions))
 
-print("Search conversion rate:", search_conversion_rate)
-print("Browse conversion rate:", browse_conversion_rate)
+print("Search conversion rate:", format_percentage(search_conversion_rate))
+print("Browse conversion rate:", format_percentage(browse_conversion_rate))
 
 print("Total search sessions:", len(search_sessions))
 

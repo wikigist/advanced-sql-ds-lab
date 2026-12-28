@@ -82,3 +82,13 @@ def format_percentage(rate):
         return "N/A"
 
     return f"{rate:.2f}%"
+
+
+def reconcile_session_population(expected_sessions_df, events_df):
+    expected_sessions = set(expected_sessions_df["session_id"])
+    observed_sessions = set(events_df["session_id"])
+
+    missing_sessions = expected_sessions - observed_sessions
+    unexpected_sessions = observed_sessions - expected_sessions
+
+    return missing_sessions, unexpected_sessions

@@ -7,7 +7,8 @@ from python.travelgrowth.event_utils import (
     choose_discovery_path,
     detect_invalid_product_dependencies,
     calculate_conversion_rate,
-    format_percentage
+    format_percentage,
+    reconcile_session_population
 )
 
 
@@ -261,3 +262,25 @@ def test_format_percentage():
 
     assert actual == expected
 
+
+def test_reconcile_session_population():
+
+    # Arrange
+    expected_sessions_df = pd.DataFrame({
+        "session_id": [101, 102, 103, 104, 105]
+    })
+
+    events_df = pd.DataFrame({
+        "session_id": [101, 101, 102, 104, 105, 999]
+    })
+
+    expected_missing = {103}
+    expected_unexpected = {999}
+
+    actual_missing, actual_unexpected = reconcile_session_population(
+        expected_sessions_df,
+        events_df
+    )
+
+    assert actual_missing == expected_missing
+    assert actual_unexpected == expected_unexpected
