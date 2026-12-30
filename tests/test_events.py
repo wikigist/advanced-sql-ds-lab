@@ -284,3 +284,90 @@ def test_reconcile_session_population():
 
     assert actual_missing == expected_missing
     assert actual_unexpected == expected_unexpected
+
+
+def test_reconcile_perfect_population():
+        # Arrange
+    expected_sessions_df = pd.DataFrame({
+        "session_id": [301, 302, 303]
+    })
+
+    events_df = pd.DataFrame({
+        "session_id": [301, 301, 302, 303, 303]
+    })
+
+    expected_missing = set()
+    expected_unexpected = set()
+
+    actual_missing, actual_unexpected = reconcile_session_population(
+        expected_sessions_df,
+        events_df
+    )
+
+    assert actual_missing == expected_missing
+    assert actual_unexpected == expected_unexpected
+
+
+def test_reconcile_no_observed_events():
+            # Arrange
+    expected_sessions_df = pd.DataFrame({
+        "session_id": [401, 402, 403]
+    })
+
+    events_df = pd.DataFrame({
+        "session_id": []
+    })
+
+    expected_missing = {401, 402, 403}
+    expected_unexpected = set()
+
+    actual_missing, actual_unexpected = reconcile_session_population(
+        expected_sessions_df,
+        events_df
+    )
+
+    assert actual_missing == expected_missing
+    assert actual_unexpected == expected_unexpected
+
+
+def test_reconcile_no_expected_sessions():
+                # Arrange
+    expected_sessions_df = pd.DataFrame({
+        "session_id": []
+    })
+
+    events_df = pd.DataFrame({
+        "session_id": [501, 501, 502, 503]
+    })
+
+    expected_missing = set()
+    expected_unexpected = {501, 502, 503}
+
+    actual_missing, actual_unexpected = reconcile_session_population(
+        expected_sessions_df,
+        events_df
+    )
+
+    assert actual_missing == expected_missing
+    assert actual_unexpected == expected_unexpected
+
+
+def test_reconcile_both_populations_empty():
+    expected_sessions_df = pd.DataFrame({
+        "session_id": []
+    })
+
+    events_df = pd.DataFrame({
+        "session_id": []
+    })
+
+    expected_missing = set()
+    expected_unexpected = set()
+
+    actual_missing, actual_unexpected = reconcile_session_population(
+        expected_sessions_df,
+        events_df
+    )
+
+    assert actual_missing == expected_missing
+    assert actual_unexpected == expected_unexpected

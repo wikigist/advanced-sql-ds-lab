@@ -6,7 +6,8 @@ from python.travelgrowth.event_utils import (
     detect_invalid_product_dependencies,
     choose_discovery_path,
     calculate_conversion_rate,
-    format_percentage
+    format_percentage,
+    reconcile_session_population
     )
 
 random.seed(74)
@@ -155,6 +156,19 @@ for i in range(limit):
             ))
 
 pilot_events_df = pd.DataFrame(pilot_events)
+
+expected_pilot_sessions_df = sessions_df.iloc[:limit]
+
+missing_sessions, unexpected_sessions = reconcile_session_population(
+    expected_pilot_sessions_df,
+    pilot_events_df
+)
+
+print("Missing sessions:", len(missing_sessions))
+print("Unexpected sessions:", len(unexpected_sessions))
+
+assert missing_sessions == set(), "Missing pilot sessions detected"
+assert unexpected_sessions == set(), "Unexpected pilot sessions detected"
 
 print(pilot_events_df)
 print("Total pilot events:", len(pilot_events_df))
