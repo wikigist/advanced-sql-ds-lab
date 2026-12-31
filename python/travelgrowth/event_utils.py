@@ -92,3 +92,7 @@ def reconcile_session_population(expected_sessions_df, events_df):
     unexpected_sessions = observed_sessions - expected_sessions
 
     return missing_sessions, unexpected_sessions
+
+
+def count_null_session_ids(df):
+    return df["session_id"].isna().sum()

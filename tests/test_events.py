@@ -8,7 +8,8 @@ from python.travelgrowth.event_utils import (
     detect_invalid_product_dependencies,
     calculate_conversion_rate,
     format_percentage,
-    reconcile_session_population
+    reconcile_session_population,
+    count_null_session_ids
 )
 
 
@@ -371,3 +372,28 @@ def test_reconcile_both_populations_empty():
 
     assert actual_missing == expected_missing
     assert actual_unexpected == expected_unexpected
+
+
+def test_count_null_session_ids():
+
+    test_cases = [
+        [101, 102, 103],
+        [101, None, 103],
+        [None, None, 103],
+        [None, None, None],
+        []
+        
+        ]
+
+    expected = [0, 1, 2, 3, 0]
+
+    actual = []
+
+    for case in test_cases:
+        df = pd.DataFrame({
+            "session_id": case
+        })
+
+        actual.append(count_null_session_ids(df))
+
+    assert actual == expected
