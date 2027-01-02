@@ -7,7 +7,8 @@ from python.travelgrowth.event_utils import (
     choose_discovery_path,
     calculate_conversion_rate,
     format_percentage,
-    reconcile_session_population
+    reconcile_session_population,
+    count_null_session_ids
     )
 
 random.seed(74)
@@ -158,6 +159,15 @@ for i in range(limit):
 pilot_events_df = pd.DataFrame(pilot_events)
 
 expected_pilot_sessions_df = sessions_df.iloc[:limit]
+
+null_expected_session_ids = count_null_session_ids(expected_pilot_sessions_df)
+null_event_session_ids = count_null_session_ids(pilot_events_df)
+
+print("Null expected session IDs:", null_expected_session_ids)
+print("Null event session IDs:", null_event_session_ids)
+
+assert null_expected_session_ids == 0, "Null session IDs in expected sessions"
+assert null_event_session_ids == 0, "Null session IDs in generated event"
 
 missing_sessions, unexpected_sessions = reconcile_session_population(
     expected_pilot_sessions_df,
